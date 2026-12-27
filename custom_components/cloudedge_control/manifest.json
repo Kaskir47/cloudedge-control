@@ -1,0 +1,18 @@
+{
+  "domain": "cloudedge_control",
+  "name": "CloudEdge Control",
+  "version": "0.2.0",
+  "documentation": "https://github.com/Kaskir47/cloudedge-control",
+  "codeowners": [
+    "@Kaskir47"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "iot_class": "cloud_push",
+  "integration_type": "hub",
+  "requirements": [
+    "pycryptodome>=3.19.0",
+    "paho-mqtt>=1.6.0"
+  ],
+  "issue_tracker": "https://github.com/Kaskir47/cloudedge-control/issues"
+}

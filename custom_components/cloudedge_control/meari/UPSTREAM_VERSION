@@ -1,0 +1,5 @@
+c1311778b822f3a0ca0f26ecb6bd25c21f3dd488 Wed Dec 23 16:47:28 2026 +0100
+Lokale Änderungen (cloudedge_control):
+- const.py: MOTION_ALARM_TYPES um 8, 12, 17, 18, 19 erweitert; SOUND_ALARM_TYPES um 14, 41; neu SPECIAL_ALARM_TYPES = {10, 21, 39}
+- motion_event.py: Feld is_special
+- media/motion.py: Sondermeldungen werden über on_sound weitergegeben

@@ -1,0 +1,41 @@
+take_snapshot:
+  target:
+    entity:
+      integration: cloudedge_control
+      domain: camera
+  fields:
+    force:
+      default: false
+      selector:
+        boolean:
+    ignore_battery:
+      default: false
+      selector:
+        boolean:
+
+start_live:
+  target:
+    entity:
+      integration: cloudedge_control
+      domain: camera
+  fields:
+    duration:
+      selector:
+        number:
+          min: 10
+          max: 1800
+          unit_of_measurement: s
+    force:
+      default: false
+      selector:
+        boolean:
+    ignore_battery:
+      default: false
+      selector:
+        boolean:
+
+stop_live:
+  target:
+    entity:
+      integration: cloudedge_control
+      domain: camera

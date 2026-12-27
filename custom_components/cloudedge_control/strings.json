@@ -1,0 +1,303 @@
+{
+ "config": {
+  "step": {
+   "user": {
+    "title": "CloudEdge-Konto",
+    "description": "Tipp: Ein zweites CloudEdge-Konto, mit dem die Kameras geteilt sind, verhindert, dass sich HA und die Handy-App gegenseitig aus dem Push-Dienst werfen.",
+    "data": {
+     "email": "E-Mail",
+     "password": "Passwort",
+     "country_code": "Ländercode (z. B. DE)",
+     "phone_code": "Telefonvorwahl (z. B. 49)",
+     "app_profile": "App"
+    }
+   },
+   "cameras": {
+    "title": "Kameras auswählen",
+    "description": "Welche Kameras soll Home Assistant übernehmen? Alle starten im sicheren Modus: Sie werden nie automatisch geweckt.",
+    "data": {
+     "cameras": "Kameras"
+    }
+   }
+  },
+  "error": {
+   "invalid_auth": "Anmeldung fehlgeschlagen – Zugangsdaten, Land oder App prüfen.",
+   "cannot_connect": "Cloud nicht erreichbar.",
+   "no_cameras": "Im Konto wurden keine Kameras gefunden.",
+   "select_camera": "Bitte mindestens eine Kamera auswählen."
+  },
+  "abort": {
+   "already_configured": "Dieses Konto ist bereits eingerichtet."
+  }
+ },
+ "options": {
+  "step": {
+   "init": {
+    "title": "Kontoweite Einstellungen",
+    "description": "Alles hier läuft über die Cloud und weckt keine Kamera.",
+    "data": {
+     "event_poll_s": "Ereignisse abfragen alle",
+     "status_poll_min": "Akku & Status abfragen alle",
+     "use_mqtt": "Push-Dienst (MQTT) nutzen",
+     "save_images": "Alarm- und Weckbilder im Medienordner speichern",
+     "retention_days": "Bilder aufbewahren"
+    },
+    "data_description": {
+     "event_poll_s": "Abfrage der Cloud-Ereignisliste. Kürzer = schneller, belastet aber nur die Cloud, nicht den Akku.",
+     "use_mqtt": "Sofortige Meldungen. Klappt nur zuverlässig mit einem eigenen Konto für HA.",
+     "save_images": "Ablage unter Medien › cloudedge › <Kamera>."
+    }
+   },
+   "passwords": {
+    "title": "Videopasswörter (E2EE)",
+    "description": "Nur nötig, wenn in der App die Videoverschlüsselung aktiv ist. Felder: {cameras}"
+   }
+  }
+ },
+ "entity": {
+  "sensor": {
+   "battery": {
+    "name": "Akku"
+   },
+   "status": {
+    "name": "Status",
+    "state": {
+     "wach": "Wach",
+     "schlaeft": "Schläft",
+     "offline": "Offline",
+     "unbekannt": "Unbekannt"
+    }
+   },
+   "wifi_signal": {
+    "name": "WLAN-Signal"
+   },
+   "wakes_today": {
+    "name": "Weckvorgänge heute"
+   },
+   "awake_time_today": {
+    "name": "Wachzeit heute"
+   },
+   "last_wake": {
+    "name": "Letzter Weckvorgang"
+   },
+   "last_image": {
+    "name": "Letztes Bild"
+   },
+   "last_event": {
+    "name": "Letztes Ereignis"
+   },
+   "auto_wake_state": {
+    "name": "Automatisches Wecken"
+   },
+   "battery_drain": {
+    "name": "Akkuverbrauch"
+   },
+   "battery_remaining": {
+    "name": "Geschätzte Restlaufzeit"
+   }
+  },
+  "binary_sensor": {
+   "motion": {
+    "name": "Bewegung"
+   },
+   "person": {
+    "name": "Person"
+   },
+   "sound": {
+    "name": "Geräusch"
+   },
+   "awake": {
+    "name": "Wach"
+   },
+   "charging": {
+    "name": "Lädt"
+   },
+   "auto_paused": {
+    "name": "Automatik pausiert"
+   },
+   "tamper": {
+    "name": "Manipulation"
+   }
+  },
+  "button": {
+   "snapshot": {
+    "name": "Bild holen"
+   },
+   "live_start": {
+    "name": "Live starten"
+   },
+   "live_stop": {
+    "name": "Live beenden"
+   },
+   "reset_failures": {
+    "name": "Pause aufheben"
+   }
+  },
+  "switch": {
+   "auto_wake": {
+    "name": "Automatisches Wecken erlaubt"
+   },
+   "wake_on_motion": {
+    "name": "Bei Bewegung Bild holen"
+   },
+   "live_view_wakes": {
+    "name": "Live-Ansicht weckt Kamera"
+   },
+   "quiet_enabled": {
+    "name": "Ruhezeit aktiv"
+   },
+   "cam_motion_det": {
+    "name": "Kamera: Bewegungserkennung"
+   },
+   "cam_pir": {
+    "name": "Kamera: PIR-Sensor"
+   },
+   "cam_person_det": {
+    "name": "Kamera: Personenerkennung (KI)"
+   },
+   "cam_face_det": {
+    "name": "Kamera: Gesichtserkennung"
+   },
+   "cam_pet_alarm": {
+    "name": "Kamera: Bellen-Erkennung"
+   },
+   "cam_sound_det": {
+    "name": "Kamera: Geräuscherkennung"
+   },
+   "cam_cry_det": {
+    "name": "Kamera: Babyweinen-Erkennung"
+   },
+   "meldung_bewegung": {
+    "name": "Meldung: Bewegung"
+   },
+   "meldung_person": {
+    "name": "Meldung: Person"
+   },
+   "meldung_tier": {
+    "name": "Meldung: Tier"
+   },
+   "meldung_paket": {
+    "name": "Meldung: Paket"
+   },
+   "meldung_geraeusch": {
+    "name": "Meldung: Geräusch"
+   },
+   "meldung_klingel": {
+    "name": "Meldung: Klingel"
+   },
+   "meldung_manipulation": {
+    "name": "Meldung: Manipulation"
+   },
+   "meldung_feuer": {
+    "name": "Meldung: Feuer"
+   },
+   "meldung_sd_karte_entfernt": {
+    "name": "Meldung: SD-Karte entfernt"
+   }
+  },
+  "number": {
+   "max_wakes_day": {
+    "name": "Max. automatische Weckvorgänge pro Tag"
+   },
+   "min_interval_min": {
+    "name": "Mindestabstand zwischen Weckvorgängen"
+   },
+   "auto_battery_min": {
+    "name": "Akku-Grenze für Automatik"
+   },
+   "hard_battery_min": {
+    "name": "Akku-Untergrenze absolut"
+   },
+   "live_duration_s": {
+    "name": "Live-Dauer"
+   },
+   "grab_timeout_s": {
+    "name": "Wartezeit auf Bild"
+   },
+   "motion_hold_s": {
+    "name": "Bewegung anzeigen für"
+   },
+   "max_failures": {
+    "name": "Pause nach Fehlversuchen"
+   },
+   "cam_motion_sens": {
+    "name": "Kamera: Bewegungs-Empfindlichkeit"
+   },
+   "cam_pir_sens": {
+    "name": "Kamera: PIR-Empfindlichkeit"
+   },
+   "cam_person_sens": {
+    "name": "Kamera: Personen-Empfindlichkeit"
+   },
+   "cam_sound_sens": {
+    "name": "Kamera: Geräusch-Empfindlichkeit"
+   }
+  },
+  "time": {
+   "quiet_start": {
+    "name": "Ruhezeit Beginn"
+   },
+   "quiet_end": {
+    "name": "Ruhezeit Ende"
+   }
+  },
+  "event": {
+   "alarm": {
+    "name": "Alarm",
+    "state_attributes": {
+     "event_type": {
+      "state": {
+       "bewegung": "Bewegung",
+       "person": "Person",
+       "tier": "Tier",
+       "paket": "Paket",
+       "geraeusch": "Geräusch",
+       "klingel": "Klingel",
+       "manipulation": "Manipulation",
+       "feuer": "Feuer",
+       "sd_karte_entfernt": "SD-Karte entfernt"
+      }
+     }
+    }
+   }
+  }
+ },
+ "services": {
+  "take_snapshot": {
+   "name": "Bild holen",
+   "description": "Weckt die Kamera kurz und holt ein aktuelles Bild. Ohne „Erzwingen“ gelten alle Regeln wie bei der Automatik.",
+   "fields": {
+    "force": {
+     "name": "Erzwingen",
+     "description": "Ignoriert Automatik-Schalter, Ruhezeit, Tageslimit, Mindestabstand und Fehlversuch-Pause."
+    },
+    "ignore_battery": {
+     "name": "Akku ignorieren",
+     "description": "Ignoriert auch die Akku-Grenzen."
+    }
+   }
+  },
+  "start_live": {
+   "name": "Live starten",
+   "description": "Startet einen Live-Stream für eine begrenzte Zeit.",
+   "fields": {
+    "duration": {
+     "name": "Dauer",
+     "description": "Sekunden; leer = eingestellte Live-Dauer."
+    },
+    "force": {
+     "name": "Erzwingen",
+     "description": "Wie bei „Bild holen“."
+    },
+    "ignore_battery": {
+     "name": "Akku ignorieren",
+     "description": "Ignoriert auch die Akku-Grenzen."
+    }
+   }
+  },
+  "stop_live": {
+   "name": "Live beenden",
+   "description": "Beendet eine laufende Live-Sitzung sofort."
+  }
+ }
+}
