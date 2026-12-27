@@ -122,8 +122,40 @@ class CloudEdgeControlConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class CloudEdgeControlOptionsFlow(config_entries.OptionsFlow):
     def __init__(self) -> None:
         self._general: dict[str, Any] = {}
+        self._cameras: list[str] | None = None
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
+        """Erst die Kameras, dann die kontoweiten Einstellungen."""
+        hub = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
+        if hub is None:
+            return await self.async_step_general()
+        if user_input is not None and user_input.get(CONF_CAMERAS):
+            self._cameras = list(user_input[CONF_CAMERAS])
+            return await self.async_step_general()
+        try:
+            devices = await self.hass.async_add_executor_job(hub.devices)
+        except Exception:  # pylint: disable=broad-exception-caught
+            return await self.async_step_general()
+        current = (
+            self.config_entry.options.get(CONF_CAMERAS)
+            or self.config_entry.data.get(CONF_CAMERAS)
+            or list(devices)
+        )
+        options = {sn: _camera_label(dev) for sn, dev in devices.items()}
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_CAMERAS, default=[sn for sn in current if sn in options]
+                ): cv.multi_select(options)
+            }
+        )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=schema,
+            errors={"base": "select_camera"} if user_input is not None else {},
+        )
+
+    async def async_step_general(self, user_input: dict[str, Any] | None = None):
         opts = self.config_entry.options
         if user_input is not None:
             self._general = user_input
@@ -143,7 +175,7 @@ class CloudEdgeControlOptionsFlow(config_entries.OptionsFlow):
                 ),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="general", data_schema=schema)
 
     async def async_step_passwords(self, user_input: dict[str, Any] | None = None):
         hub = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
@@ -153,12 +185,14 @@ class CloudEdgeControlOptionsFlow(config_entries.OptionsFlow):
             passwords = {
                 c.sn: str((user_input or {}).get(f"pw_{c.sn}", "") or "").strip() for c in ctrls
             }
-            return self.async_create_entry(
-                data={
-                    **self._general,
-                    OPT_VIDEO_PASSWORDS: {k: v for k, v in passwords.items() if v},
-                }
-            )
+            data = {
+                **self._general,
+                OPT_VIDEO_PASSWORDS: {k: v for k, v in passwords.items() if v},
+            }
+            cams = self._cameras or self.config_entry.options.get(CONF_CAMERAS)
+            if cams:
+                data[CONF_CAMERAS] = cams
+            return self.async_create_entry(data=data)
         schema = vol.Schema(
             {
                 vol.Optional(

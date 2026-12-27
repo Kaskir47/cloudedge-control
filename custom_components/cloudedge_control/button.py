@@ -39,7 +39,9 @@ class SnapshotButton(CloudEdgeEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         # Manuell: gilt nur die absolute Akku-Untergrenze.
-        _check(self.ctrl, await self.ctrl.async_request_snapshot(REASON_MANUAL_SNAPSHOT, automatic=False))
+        _check(self.ctrl, await self.ctrl.async_request_snapshot(
+            REASON_MANUAL_SNAPSHOT, automatic=False, background=True
+        ))
 
 
 class LiveButton(CloudEdgeEntity, ButtonEntity):

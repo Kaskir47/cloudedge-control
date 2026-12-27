@@ -370,7 +370,8 @@ class CameraController:
 
     def _write_image(self, image: bytes, archive: bool, when: datetime) -> None:
         os.makedirs(self._image_dir, exist_ok=True)
-        tmp = os.path.join(self._image_dir, "latest.jpg.tmp")
+        # Eigener Name pro Schreibvorgang: zwei Bilder können gleichzeitig kommen.
+        tmp = os.path.join(self._image_dir, f"latest.{threading.get_ident()}.{time.monotonic_ns()}.tmp")
         with open(tmp, "wb") as fh:
             fh.write(image)
         os.replace(tmp, os.path.join(self._image_dir, "latest.jpg"))
@@ -463,6 +464,7 @@ class CameraController:
         automatic: bool,
         force: bool = False,
         ignore_battery: bool = False,
+        background: bool = False,
     ) -> str:
         if self.live is not None:
             return ALLOWED  # Live läuft: das Bild kommt am Ende der Sitzung
@@ -470,6 +472,16 @@ class CameraController:
         if verdict != ALLOWED:
             return self._blocked(verdict, REASON_LABELS.get(reason, reason))
         started = self._begin(reason, automatic)
+        if background:
+            # Knopf: sofort zurückkehren, das Bild kommt nach ein paar Sekunden.
+            self.hass.async_create_background_task(
+                self._async_grab(reason, started), f"{DOMAIN}_snapshot_{self.sn}"
+            )
+            return ALLOWED
+        await self._async_grab(reason, started)
+        return ALLOWED
+
+    async def _async_grab(self, reason: str, started: float) -> None:
         jpeg: bytes | None = None
         try:
             jpeg = await self.hass.async_add_executor_job(
@@ -491,7 +503,6 @@ class CameraController:
             self._set_image(jpeg, IMAGE_SOURCE_GRAB, archive=True)
         else:
             _LOGGER.warning("%s: kein Bild erhalten (%s)", self.name, REASON_LABELS.get(reason, reason))
-        return ALLOWED
 
     async def async_start_live(
         self,

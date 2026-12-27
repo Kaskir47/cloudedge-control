@@ -17,6 +17,7 @@ from ..motion_event import is_alarm_push, parse_motion_event
 
 _LOGGER = logging.getLogger(__name__)
 ALARM_POLL_INTERVAL = 15.0
+ALARM_POLL_BACKOFF_MAX = 300.0
 ALARM_POLL_ERROR_INTERVAL = 60.0
 MQTT_KEEPALIVE_S = 60
 # A fresh platform login re-issues mqttSignature; don't log in more often than
@@ -295,19 +296,41 @@ class MotionEventListener:
         # unavailable — most often because the broker requires clientId ==
         # userID, so a phone logged in to the same account keeps evicting our
         # MQTT session.
+        failures = 0
+        warned = False
         while not self._stop_poll.is_set():
             self._refresh_stale_mqtt_credentials()
             try:
                 if not self._poll_device_events():
                     raise RuntimeError("all motion event endpoints failed")
                 wait_s = ALARM_POLL_INTERVAL
+                if failures and warned:
+                    _LOGGER.info("Cloud event polling works again")
+                failures = 0
+                warned = False
             except (OSError, RuntimeError, ValueError, KeyError) as exc:
-                _LOGGER.debug("Alarm event poll failed: %s", exc)
-                wait_s = (
-                    ALARM_POLL_INTERVAL
-                    if self._reauthenticate_api()
-                    else ALARM_POLL_ERROR_INTERVAL
-                )
+                failures += 1
+                _LOGGER.debug("Alarm event poll failed (%d in a row): %s", failures, exc)
+                if failures >= 3 and not warned:
+                    warned = True
+                    _LOGGER.warning(
+                        "Cloud-Sitzung wird immer wieder ungültig. Ist dasselbe Konto "
+                        "noch anderswo angemeldet (z. B. eine zweite Integration)? "
+                        "Die Abfrage wartet jetzt länger zwischen den Versuchen."
+                    )
+                # Kurz nach einem Fehler einmal neu anmelden; scheitert es
+                # wiederholt, länger warten statt alle paar Sekunden neu
+                # einzuloggen (das verdrängt sonst andere Sitzungen).
+                if failures <= 2:
+                    wait_s = (
+                        ALARM_POLL_INTERVAL
+                        if self._reauthenticate_api()
+                        else ALARM_POLL_ERROR_INTERVAL
+                    )
+                else:
+                    backoff = min(ALARM_POLL_BACKOFF_MAX, ALARM_POLL_INTERVAL * (2 ** (failures - 2)))
+                    self._reauthenticate_api()
+                    wait_s = backoff
             self._poll_now.wait(wait_s)
             self._poll_now.clear()
 

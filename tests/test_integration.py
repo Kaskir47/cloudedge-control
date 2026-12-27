@@ -48,7 +48,7 @@ async def test_setup_reads_cloud_without_waking(hass, setup, api):
 async def test_manual_snapshot(hass, setup, api):
     with patch("custom_components.cloudedge_control.controller.grab_snapshot", return_value=JPEG) as grab:
         await hass.services.async_call("button", "press", {"entity_id": "button.kamera_innenhof_take_snapshot"}, blocking=True)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
     grab.assert_called_once()
     assert setup.image == JPEG
     assert hass.states.get("sensor.kamera_innenhof_wakes_today").state == "1"
@@ -111,12 +111,16 @@ async def test_settings_persist_across_reload(hass, setup):
 async def test_options_flow_reloads_with_new_settings(hass, setup):
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"cameras": [SN]})
+    assert result["step_id"] == "general"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {
         "event_poll_s": 30, "status_poll_min": 15, "use_mqtt": False, "save_images": True, "retention_days": 3})
     assert result["step_id"] == "passwords"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {f"pw_{SN}": "123456"})
     await hass.async_block_till_done()
     assert entry.options["video_passwords"] == {SN: "123456"}
+    assert entry.options["cameras"] == [SN]
     ctrl = hass.data[DOMAIN][entry.entry_id].controllers[SN]
     assert ctrl.video_password == "123456"
     assert hass.data[DOMAIN][entry.entry_id].mqtt_enabled is False

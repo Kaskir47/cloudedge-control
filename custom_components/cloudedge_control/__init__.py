@@ -29,7 +29,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         raise ConfigEntryNotReady(f"Anmeldung bei der Cloud fehlgeschlagen: {exc}") from exc
 
     devices = hub.devices()
-    wanted = entry.data.get(CONF_CAMERAS) or list(devices)
+    wanted = entry.options.get(CONF_CAMERAS) or entry.data.get(CONF_CAMERAS) or list(devices)
     for sn in wanted:
         device = devices.get(sn)
         if device is None:
