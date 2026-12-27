@@ -17,7 +17,8 @@ def api():
     client.get_camera_devices.return_value = [DEVICE]
     client.get_device_iot_config.return_value = {
         "154": 55, "156": {"value": 0}, "1007": 70, "1": "cid",
-        "106": 1, "107": 1, "108": 1, "224": 2, "150": 1, "151": 8}
+        "106": 1, "107": 1, "108": 1, "224": 2, "150": 1, "151": 8,
+        "103": 1, "104": 1, "187": 0}
     client.set_device_iot_value.return_value = True
     client.get_device_status.return_value = "dormancy"
     with patch("custom_components.cloudedge_control.hub.meari_api.build_api_client", return_value=client), \

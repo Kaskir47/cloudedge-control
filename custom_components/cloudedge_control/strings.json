@@ -203,6 +203,24 @@
       },
       "meldung_sd_karte_entfernt": {
         "name": "Meldung: SD-Karte entfernt"
+      },
+      "cam_status_led": {
+        "name": "Kamera: Status-LED"
+      },
+      "cam_sd_recording": {
+        "name": "Kamera: SD-Aufnahme"
+      },
+      "cam_floodlight_link": {
+        "name": "Kamera: Licht bei Bewegung"
+      },
+      "cam_siren_link": {
+        "name": "Kamera: Sirene bei Bewegung"
+      },
+      "cam_osd": {
+        "name": "Kamera: Zeitstempel im Bild"
+      },
+      "cam_logo": {
+        "name": "Kamera: Logo im Bild"
       }
     },
     "number": {
@@ -241,6 +259,12 @@
       },
       "cam_sound_sens": {
         "name": "Kamera: Geräusch-Empfindlichkeit"
+      },
+      "cam_floodlight_brightness": {
+        "name": "Kamera: Lichthelligkeit"
+      },
+      "cam_speaker_volume": {
+        "name": "Kamera: Lautsprecher"
       }
     },
     "time": {
@@ -268,6 +292,53 @@
               "sd_karte_entfernt": "SD-Karte entfernt"
             }
           }
+        }
+      }
+    },
+    "select": {
+      "cam_sd_record_type": {
+        "name": "Kamera: SD-Aufnahmeart",
+        "state": {
+          "dauer": "Daueraufnahme",
+          "ereignis": "Nur bei Ereignis"
+        }
+      },
+      "cam_alarm_interval": {
+        "name": "Kamera: Alarm-Intervall",
+        "state": {
+          "aus": "Aus",
+          "30s": "30 Sekunden",
+          "1min": "1 Minute",
+          "2min": "2 Minuten",
+          "3min": "3 Minuten",
+          "5min": "5 Minuten",
+          "10min": "10 Minuten"
+        }
+      },
+      "cam_siren_type": {
+        "name": "Kamera: Alarmart",
+        "state": {
+          "ton": "Ton",
+          "licht": "Weißes Licht",
+          "ton_blitz": "Ton und Blitzlicht"
+        }
+      },
+      "cam_anti_flicker": {
+        "name": "Kamera: Flimmerschutz",
+        "state": {
+          "hz50": "50 Hz",
+          "hz60": "60 Hz"
+        }
+      },
+      "cam_night_vision": {
+        "name": "Kamera: Nachtsicht",
+        "state": {
+          "intelligent": "Intelligent",
+          "farbe": "Farbnachtsicht",
+          "schwarzweiss": "Schwarzweiß",
+          "restlicht": "Restlicht-Farbe",
+          "licht_aus": "Licht aus",
+          "intelligent_farbe": "Intelligente Farbe"
         }
       }
     }
